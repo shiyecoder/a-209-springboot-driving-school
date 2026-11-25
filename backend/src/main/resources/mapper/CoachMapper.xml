@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.CoachMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Coach">
+        <id column="coach_id" property="coachId"/>
+        <result column="user_id" property="userId"/>
+        <result column="coach_number" property="coachNumber"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="certificate_number" property="certificateNumber"/>
+        <result column="certification_status" property="certificationStatus"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="auditor_id" property="auditorId"/>
+        <result column="hire_date" property="hireDate"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT c.*, u.username, u.real_name, u.phone
+        FROM coaches c
+        LEFT JOIN users u ON c.user_id = u.user_id
+        WHERE c.coach_id = #{coachId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT c.*, u.username, u.real_name, u.phone
+        FROM coaches c
+        LEFT JOIN users u ON c.user_id = u.user_id
+        WHERE c.user_id = #{userId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT c.*, u.username, u.real_name, u.phone
+        FROM coaches c
+        LEFT JOIN users u ON c.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR c.coach_number LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT c.*, u.username, u.real_name, u.phone
+        FROM coaches c
+        LEFT JOIN users u ON c.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR c.coach_number LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+        ORDER BY c.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM coaches c
+        LEFT JOIN users u ON c.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR c.coach_number LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
+    </select>
+
+    <select id="countByCertificationStatus" resultType="int">
+        SELECT COUNT(*)
+        FROM coaches
+        WHERE certification_status = #{certificationStatus}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO coaches (user_id, coach_number, gender, age, certificate_number, certification_status, hire_date, status)
+        VALUES (#{userId}, #{coachNumber}, #{gender}, #{age}, #{certificateNumber}, #{certificationStatus}, #{hireDate}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE coaches
+        <set>
+            <if test="coachNumber != null">coach_number = #{coachNumber},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="certificateNumber != null">certificate_number = #{certificateNumber},</if>
+            <if test="certificationStatus != null">certification_status = #{certificationStatus},</if>
+            <if test="hireDate != null">hire_date = #{hireDate},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE coach_id = #{coachId}
+    </update>
+
+    <update id="updateCertificationStatus">
+        UPDATE coaches
+        SET certification_status = #{status},
+            audit_time = NOW(),
+            auditor_id = #{auditorId}
+        WHERE coach_id = #{coachId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM coaches WHERE coach_id = #{coachId}
+    </delete>
+</mapper>
+
+
+
+
+
+

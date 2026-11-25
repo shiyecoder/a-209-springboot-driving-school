@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.ExamScoreMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.ExamScore">
+        <id column="score_id" property="scoreId"/>
+        <result column="exam_id" property="examId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="score" property="score"/>
+        <result column="is_passed" property="isPassed"/>
+        <result column="pass_status" property="passStatus"/>
+        <result column="entry_time" property="entryTime"/>
+        <result column="entry_person_id" property="entryPersonId"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="exam_name" property="examName"/>
+        <result column="student_name" property="studentName"/>
+        <result column="course_name" property="courseName"/>
+        <result column="exam_date" property="examDate"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT es.*,
+               e.exam_name,
+               u.real_name AS student_name,
+               ct.course_name
+        FROM exam_scores es
+        LEFT JOIN exams e ON es.exam_id = e.exam_id
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        LEFT JOIN students s ON es.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE es.score_id = #{scoreId}
+    </select>
+
+    <select id="selectByExamAndStudent" resultMap="BaseResultMap">
+        SELECT es.*
+        FROM exam_scores es
+        WHERE es.exam_id = #{examId} AND es.student_id = #{studentId}
+    </select>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT es.*,
+               e.exam_name,
+               e.exam_date,
+               u.real_name AS student_name,
+               ct.course_name
+        FROM exam_scores es
+        LEFT JOIN exams e ON es.exam_id = e.exam_id
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        LEFT JOIN students s ON es.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE es.student_id = #{studentId}
+        ORDER BY es.entry_time DESC
+    </select>
+
+    <select id="selectByExamId" resultMap="BaseResultMap">
+        SELECT es.*,
+               e.exam_name,
+               u.real_name AS student_name,
+               ct.course_name
+        FROM exam_scores es
+        LEFT JOIN exams e ON es.exam_id = e.exam_id
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        LEFT JOIN students s ON es.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE es.exam_id = #{examId}
+        ORDER BY es.entry_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO exam_scores (exam_id, student_id, score, is_passed, pass_status, entry_person_id, remark)
+        VALUES (#{examId}, #{studentId}, #{score}, #{isPassed}, #{passStatus}, #{entryPersonId}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE exam_scores
+        <set>
+            <if test="score != null">score = #{score},</if>
+            <if test="isPassed != null">is_passed = #{isPassed},</if>
+            <if test="passStatus != null">pass_status = #{passStatus},</if>
+            <if test="entryPersonId != null">entry_person_id = #{entryPersonId},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            entry_time = NOW(),
+        </set>
+        WHERE score_id = #{scoreId}
+    </update>
+</mapper>
+
+
+
+
+

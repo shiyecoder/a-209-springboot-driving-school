@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.TrainingFieldMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.TrainingField">
+        <id column="field_id" property="fieldId"/>
+        <result column="field_name" property="fieldName"/>
+        <result column="field_address" property="fieldAddress"/>
+        <result column="field_area" property="fieldArea"/>
+        <result column="capacity" property="capacity"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM training_fields WHERE field_id = #{fieldId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM training_fields ORDER BY create_time DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM training_fields ORDER BY create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM training_fields
+    </select>
+
+    <insert id="insert">
+        INSERT INTO training_fields (field_name, field_address, field_area, capacity, status)
+        VALUES (#{fieldName}, #{fieldAddress}, #{fieldArea}, #{capacity}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE training_fields
+        <set>
+            <if test="fieldName != null">field_name = #{fieldName},</if>
+            <if test="fieldAddress != null">field_address = #{fieldAddress},</if>
+            <if test="fieldArea != null">field_area = #{fieldArea},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE field_id = #{fieldId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM training_fields WHERE field_id = #{fieldId}
+    </delete>
+</mapper>
+
+
+
+
+
+

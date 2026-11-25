@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.CoachScheduleMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.CoachSchedule">
+        <id column="schedule_id" property="scheduleId"/>
+        <result column="coach_id" property="coachId"/>
+        <result column="course_type_id" property="courseTypeId"/>
+        <result column="field_id" property="fieldId"/>
+        <result column="schedule_date" property="scheduleDate"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="coach_name" property="coachName"/>
+        <result column="course_name" property="courseName"/>
+        <result column="field_name" property="fieldName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT cs.*,
+               u.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM coach_schedules cs
+        LEFT JOIN coaches c ON cs.coach_id = c.coach_id
+        LEFT JOIN users u ON c.user_id = u.user_id
+        LEFT JOIN course_types ct ON cs.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON cs.field_id = tf.field_id
+        WHERE cs.schedule_id = #{scheduleId}
+    </select>
+
+    <select id="selectByCoachId" resultMap="BaseResultMap">
+        SELECT cs.*,
+               u.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM coach_schedules cs
+        LEFT JOIN coaches c ON cs.coach_id = c.coach_id
+        LEFT JOIN users u ON c.user_id = u.user_id
+        LEFT JOIN course_types ct ON cs.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON cs.field_id = tf.field_id
+        WHERE cs.coach_id = #{coachId}
+        ORDER BY cs.schedule_date DESC, cs.start_time ASC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT cs.*,
+               u.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM coach_schedules cs
+        LEFT JOIN coaches c ON cs.coach_id = c.coach_id
+        LEFT JOIN users u ON c.user_id = u.user_id
+        LEFT JOIN course_types ct ON cs.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON cs.field_id = tf.field_id
+        WHERE 1=1
+        <if test="coachId != null">
+            AND cs.coach_id = #{coachId}
+        </if>
+        <if test="status != null and status != ''">
+            AND cs.status = #{status}
+        </if>
+        ORDER BY cs.schedule_date DESC, cs.start_time ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO coach_schedules (coach_id, course_type_id, field_id, schedule_date, start_time, end_time, status)
+        VALUES (#{coachId}, #{courseTypeId}, #{fieldId}, #{scheduleDate}, #{startTime}, #{endTime}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE coach_schedules
+        <set>
+            <if test="coachId != null">coach_id = #{coachId},</if>
+            <if test="courseTypeId != null">course_type_id = #{courseTypeId},</if>
+            <if test="fieldId != null">field_id = #{fieldId},</if>
+            <if test="scheduleDate != null">schedule_date = #{scheduleDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE schedule_id = #{scheduleId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM coach_schedules WHERE schedule_id = #{scheduleId}
+    </delete>
+</mapper>
+
+
+
+
+
+
+
+
+

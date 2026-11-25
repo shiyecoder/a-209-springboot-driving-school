@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.MessageMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Message">
+        <id column="message_id" property="messageId"/>
+        <result column="receiver_id" property="receiverId"/>
+        <result column="message_title" property="messageTitle"/>
+        <result column="message_content" property="messageContent"/>
+        <result column="message_type" property="messageType"/>
+        <result column="related_business_id" property="relatedBusinessId"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM messages WHERE message_id = #{messageId}
+    </select>
+
+    <select id="selectByReceiverId" resultMap="BaseResultMap">
+        SELECT * FROM messages
+        WHERE receiver_id = #{receiverId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM messages
+        WHERE receiver_id = #{receiverId} AND is_read = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO messages (receiver_id, message_title, message_content, message_type, related_business_id, is_read)
+        VALUES (#{receiverId}, #{messageTitle}, #{messageContent}, #{messageType}, #{relatedBusinessId}, 0)
+    </insert>
+
+    <update id="update">
+        UPDATE messages
+        <set>
+            <if test="isRead != null">is_read = #{isRead},</if>
+            <if test="readTime != null">read_time = #{readTime},</if>
+        </set>
+        WHERE message_id = #{messageId}
+    </update>
+
+    <update id="updateReadStatus">
+        UPDATE messages
+        SET is_read = 1, read_time = NOW()
+        WHERE message_id = #{messageId}
+    </update>
+</mapper>
+
+
+
+
+
+
+
+
+

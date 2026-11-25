@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.AppointmentMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Appointment">
+        <id column="appointment_id" property="appointmentId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="coach_id" property="coachId"/>
+        <result column="course_type_id" property="courseTypeId"/>
+        <result column="field_id" property="fieldId"/>
+        <result column="appointment_date" property="appointmentDate"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="appointment_status" property="appointmentStatus"/>
+        <result column="cancel_reason" property="cancelReason"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="student_name" property="studentName"/>
+        <result column="coach_name" property="coachName"/>
+        <result column="course_name" property="courseName"/>
+        <result column="field_name" property="fieldName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM appointments a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        LEFT JOIN course_types ct ON a.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON a.field_id = tf.field_id
+        WHERE a.appointment_id = #{appointmentId}
+    </select>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM appointments a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        LEFT JOIN course_types ct ON a.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON a.field_id = tf.field_id
+        WHERE a.student_id = #{studentId}
+        ORDER BY a.appointment_date DESC, a.start_time DESC
+    </select>
+
+    <select id="selectByCoachId" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM appointments a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        LEFT JOIN course_types ct ON a.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON a.field_id = tf.field_id
+        WHERE a.coach_id = #{coachId}
+        ORDER BY a.appointment_date DESC, a.start_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM appointments a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        LEFT JOIN course_types ct ON a.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON a.field_id = tf.field_id
+        WHERE 1=1
+        <if test="studentId != null">
+            AND a.student_id = #{studentId}
+        </if>
+        <if test="coachId != null">
+            AND a.coach_id = #{coachId}
+        </if>
+        <if test="status != null and status != ''">
+            AND a.appointment_status = #{status}
+        </if>
+        ORDER BY a.appointment_date DESC, a.start_time DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name,
+               ct.course_name,
+               tf.field_name
+        FROM appointments a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        LEFT JOIN course_types ct ON a.course_type_id = ct.course_type_id
+        LEFT JOIN training_fields tf ON a.field_id = tf.field_id
+        WHERE 1=1
+        <if test="studentId != null">
+            AND a.student_id = #{studentId}
+        </if>
+        <if test="coachId != null">
+            AND a.coach_id = #{coachId}
+        </if>
+        <if test="status != null and status != ''">
+            AND a.appointment_status = #{status}
+        </if>
+        ORDER BY a.appointment_date DESC, a.start_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM appointments a
+        WHERE 1=1
+        <if test="studentId != null">
+            AND a.student_id = #{studentId}
+        </if>
+        <if test="coachId != null">
+            AND a.coach_id = #{coachId}
+        </if>
+        <if test="status != null and status != ''">
+            AND a.appointment_status = #{status}
+        </if>
+    </select>
+
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*)
+        FROM appointments
+        WHERE DATE(appointment_date) = #{date}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO appointments (student_id, coach_id, course_type_id, field_id, appointment_date, start_time, end_time, appointment_status)
+        VALUES (#{studentId}, #{coachId}, #{courseTypeId}, #{fieldId}, #{appointmentDate}, #{startTime}, #{endTime}, #{appointmentStatus})
+    </insert>
+
+    <update id="update">
+        UPDATE appointments
+        <set>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="coachId != null">coach_id = #{coachId},</if>
+            <if test="courseTypeId != null">course_type_id = #{courseTypeId},</if>
+            <if test="fieldId != null">field_id = #{fieldId},</if>
+            <if test="appointmentDate != null">appointment_date = #{appointmentDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="appointmentStatus != null">appointment_status = #{appointmentStatus},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+        </set>
+        WHERE appointment_id = #{appointmentId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE appointments SET appointment_status = #{status} WHERE appointment_id = #{appointmentId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM appointments WHERE appointment_id = #{appointmentId}
+    </delete>
+</mapper>
+
+
+
+
+
+

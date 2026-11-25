@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.StudentProgressMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.StudentProgress">
+        <id column="progress_id" property="progressId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="course_type_id" property="courseTypeId"/>
+        <result column="learning_progress" property="learningProgress"/>
+        <result column="learning_hours" property="learningHours"/>
+        <result column="last_update_time" property="lastUpdateTime"/>
+        <result column="student_name" property="studentName"/>
+        <result column="course_name" property="courseName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT sp.*,
+               u.real_name AS student_name,
+               ct.course_name
+        FROM student_progress sp
+        LEFT JOIN students s ON sp.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        LEFT JOIN course_types ct ON sp.course_type_id = ct.course_type_id
+        WHERE sp.progress_id = #{progressId}
+    </select>
+
+    <select id="selectByStudentAndCourse" resultMap="BaseResultMap">
+        SELECT sp.*
+        FROM student_progress sp
+        WHERE sp.student_id = #{studentId} AND sp.course_type_id = #{courseTypeId}
+    </select>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT sp.*,
+               u.real_name AS student_name,
+               ct.course_name
+        FROM student_progress sp
+        LEFT JOIN students s ON sp.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        LEFT JOIN course_types ct ON sp.course_type_id = ct.course_type_id
+        WHERE sp.student_id = #{studentId}
+        ORDER BY ct.sort_order ASC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO student_progress (student_id, course_type_id, learning_progress, learning_hours)
+        VALUES (#{studentId}, #{courseTypeId}, #{learningProgress}, #{learningHours})
+    </insert>
+
+    <update id="update">
+        UPDATE student_progress
+        <set>
+            <if test="learningProgress != null">learning_progress = #{learningProgress},</if>
+            <if test="learningHours != null">learning_hours = #{learningHours},</if>
+        </set>
+        WHERE progress_id = #{progressId}
+    </update>
+</mapper>
+
+
+
+
+
+
+
+
+

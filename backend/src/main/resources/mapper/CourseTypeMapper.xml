@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.CourseTypeMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.CourseType">
+        <id column="course_type_id" property="courseTypeId"/>
+        <result column="course_name" property="courseName"/>
+        <result column="course_description" property="courseDescription"/>
+        <result column="course_duration" property="courseDuration"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM course_types WHERE course_type_id = #{courseTypeId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM course_types ORDER BY sort_order ASC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT * FROM course_types ORDER BY sort_order ASC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM course_types
+    </select>
+
+    <insert id="insert">
+        INSERT INTO course_types (course_name, course_description, course_duration, sort_order, status)
+        VALUES (#{courseName}, #{courseDescription}, #{courseDuration}, #{sortOrder}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE course_types
+        <set>
+            <if test="courseName != null">course_name = #{courseName},</if>
+            <if test="courseDescription != null">course_description = #{courseDescription},</if>
+            <if test="courseDuration != null">course_duration = #{courseDuration},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE course_type_id = #{courseTypeId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM course_types WHERE course_type_id = #{courseTypeId}
+    </delete>
+</mapper>
+
+
+
+
+
+

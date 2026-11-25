@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.ExamMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Exam">
+        <id column="exam_id" property="examId"/>
+        <result column="exam_name" property="examName"/>
+        <result column="course_type_id" property="courseTypeId"/>
+        <result column="exam_date" property="examDate"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="exam_location" property="examLocation"/>
+        <result column="max_capacity" property="maxCapacity"/>
+        <result column="registered_count" property="registeredCount"/>
+        <result column="exam_status" property="examStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="course_name" property="courseName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT e.*, ct.course_name
+        FROM exams e
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        WHERE e.exam_id = #{examId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT e.*, ct.course_name
+        FROM exams e
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        WHERE 1=1
+        <if test="courseTypeId != null">
+            AND e.course_type_id = #{courseTypeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND e.exam_status = #{status}
+        </if>
+        ORDER BY e.exam_date DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT e.*, ct.course_name
+        FROM exams e
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        WHERE 1=1
+        <if test="courseTypeId != null">
+            AND e.course_type_id = #{courseTypeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND e.exam_status = #{status}
+        </if>
+        ORDER BY e.exam_date DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM exams e
+        WHERE 1=1
+        <if test="courseTypeId != null">
+            AND e.course_type_id = #{courseTypeId}
+        </if>
+        <if test="status != null and status != ''">
+            AND e.exam_status = #{status}
+        </if>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO exams (exam_name, course_type_id, exam_date, start_time, end_time, exam_location, max_capacity, exam_status)
+        VALUES (#{examName}, #{courseTypeId}, #{examDate}, #{startTime}, #{endTime}, #{examLocation}, #{maxCapacity}, #{examStatus})
+    </insert>
+
+    <update id="update">
+        UPDATE exams
+        <set>
+            <if test="examName != null">exam_name = #{examName},</if>
+            <if test="courseTypeId != null">course_type_id = #{courseTypeId},</if>
+            <if test="examDate != null">exam_date = #{examDate},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="examLocation != null">exam_location = #{examLocation},</if>
+            <if test="maxCapacity != null">max_capacity = #{maxCapacity},</if>
+            <if test="examStatus != null">exam_status = #{examStatus},</if>
+        </set>
+        WHERE exam_id = #{examId}
+    </update>
+
+    <update id="updateRegisteredCount">
+        UPDATE exams SET registered_count = registered_count + #{count} WHERE exam_id = #{examId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM exams WHERE exam_id = #{examId}
+    </delete>
+</mapper>
+
+
+
+
+
+

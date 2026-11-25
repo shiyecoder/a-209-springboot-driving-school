@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.NoticeMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Notice">
+        <id column="notice_id" property="noticeId"/>
+        <result column="notice_title" property="noticeTitle"/>
+        <result column="notice_content" property="noticeContent"/>
+        <result column="notice_type" property="noticeType"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="publisher_name" property="publisherName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT n.*, u.real_name AS publisher_name
+        FROM notices n
+        LEFT JOIN users u ON n.publisher_id = u.user_id
+        WHERE n.notice_id = #{noticeId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT n.*, u.real_name AS publisher_name
+        FROM notices n
+        LEFT JOIN users u ON n.publisher_id = u.user_id
+        ORDER BY n.publish_time DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT n.*, u.real_name AS publisher_name
+        FROM notices n
+        LEFT JOIN users u ON n.publisher_id = u.user_id
+        ORDER BY n.publish_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM notices
+    </select>
+
+    <insert id="insert">
+        INSERT INTO notices (notice_title, notice_content, notice_type, publisher_id, publish_time, status)
+        VALUES (#{noticeTitle}, #{noticeContent}, #{noticeType}, #{publisherId}, NOW(), #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE notices
+        <set>
+            <if test="noticeTitle != null">notice_title = #{noticeTitle},</if>
+            <if test="noticeContent != null">notice_content = #{noticeContent},</if>
+            <if test="noticeType != null">notice_type = #{noticeType},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE notice_id = #{noticeId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM notices WHERE notice_id = #{noticeId}
+    </delete>
+</mapper>
+
+
+
+
+
+

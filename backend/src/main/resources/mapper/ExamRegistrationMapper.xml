@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.ExamRegistrationMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.ExamRegistration">
+        <id column="registration_id" property="registrationId"/>
+        <result column="exam_id" property="examId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="registration_time" property="registrationTime"/>
+        <result column="registration_status" property="registrationStatus"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="exam_name" property="examName"/>
+        <result column="student_name" property="studentName"/>
+        <result column="exam_date" property="examDate"/>
+        <result column="exam_location" property="examLocation"/>
+        <result column="start_time" property="startTime"/>
+        <result column="course_name" property="courseName"/>
+        <result column="score" property="score"/>
+        <result column="pass_status" property="passStatus"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT er.*,
+               e.exam_name,
+               e.exam_date,
+               u.real_name AS student_name
+        FROM exam_registrations er
+        LEFT JOIN exams e ON er.exam_id = e.exam_id
+        LEFT JOIN students s ON er.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE er.registration_id = #{registrationId}
+    </select>
+
+    <select id="selectByExamAndStudent" resultMap="BaseResultMap">
+        SELECT er.*
+        FROM exam_registrations er
+        WHERE er.exam_id = #{examId} AND er.student_id = #{studentId}
+    </select>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT er.*,
+               e.exam_name,
+               e.exam_date,
+               e.exam_location,
+               e.start_time,
+               ct.course_name,
+               es.score,
+               es.pass_status,
+               u.real_name AS student_name
+        FROM exam_registrations er
+        LEFT JOIN exams e ON er.exam_id = e.exam_id
+        LEFT JOIN course_types ct ON e.course_type_id = ct.course_type_id
+        LEFT JOIN students s ON er.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        LEFT JOIN exam_scores es ON er.exam_id = es.exam_id AND er.student_id = es.student_id
+        WHERE er.student_id = #{studentId}
+        ORDER BY er.registration_time DESC
+    </select>
+
+    <select id="selectByExamId" resultMap="BaseResultMap">
+        SELECT er.*,
+               e.exam_name,
+               e.exam_date,
+               u.real_name AS student_name
+        FROM exam_registrations er
+        LEFT JOIN exams e ON er.exam_id = e.exam_id
+        LEFT JOIN students s ON er.student_id = s.student_id
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE er.exam_id = #{examId}
+        ORDER BY er.registration_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO exam_registrations (exam_id, student_id, registration_status)
+        VALUES (#{examId}, #{studentId}, #{registrationStatus})
+    </insert>
+
+    <update id="update">
+        UPDATE exam_registrations
+        <set>
+            <if test="registrationStatus != null">registration_status = #{registrationStatus},</if>
+        </set>
+        WHERE registration_id = #{registrationId}
+    </update>
+</mapper>
+
+
+
+
+

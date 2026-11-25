@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.StudentMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Student">
+        <id column="student_id" property="studentId"/>
+        <result column="user_id" property="userId"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="learning_status" property="learningStatus"/>
+        <result column="registration_date" property="registrationDate"/>
+        <result column="graduation_date" property="graduationDate"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT s.*, u.username, u.real_name, u.phone
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE s.student_id = #{studentId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT s.*, u.username, u.real_name, u.phone
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE s.user_id = #{userId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT s.*, u.username, u.real_name, u.phone
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="learningStatus != null and learningStatus != ''">
+            AND s.learning_status = #{learningStatus}
+        </if>
+        ORDER BY s.create_time DESC
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT s.*, u.username, u.real_name, u.phone
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="learningStatus != null and learningStatus != ''">
+            AND s.learning_status = #{learningStatus}
+        </if>
+        ORDER BY s.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*)
+        FROM students s
+        LEFT JOIN users u ON s.user_id = u.user_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%')
+            OR u.phone LIKE CONCAT('%', #{keyword}, '%')
+            OR u.username LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="learningStatus != null and learningStatus != ''">
+            AND s.learning_status = #{learningStatus}
+        </if>
+    </select>
+
+    <insert id="insert">
+        INSERT INTO students (user_id, gender, age, learning_status, registration_date, remark)
+        VALUES (#{userId}, #{gender}, #{age}, #{learningStatus}, #{registrationDate}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE students
+        <set>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="learningStatus != null">learning_status = #{learningStatus},</if>
+            <if test="registrationDate != null">registration_date = #{registrationDate},</if>
+            <if test="graduationDate != null">graduation_date = #{graduationDate},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE student_id = #{studentId}
+    </update>
+
+    <update id="updateLearningStatus">
+        UPDATE students SET learning_status = #{learningStatus} WHERE student_id = #{studentId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM students WHERE student_id = #{studentId}
+    </delete>
+</mapper>
+
+
+
+
+
+

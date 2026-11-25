@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.drivingschool.mapper.AttendanceMapper">
+    <resultMap id="BaseResultMap" type="com.drivingschool.entity.Attendance">
+        <id column="attendance_id" property="attendanceId"/>
+        <result column="appointment_id" property="appointmentId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="coach_id" property="coachId"/>
+        <result column="attendance_date" property="attendanceDate"/>
+        <result column="attendance_status" property="attendanceStatus"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_out_time" property="checkOutTime"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="student_name" property="studentName"/>
+        <result column="coach_name" property="coachName"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name
+        FROM attendance a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        WHERE a.attendance_id = #{attendanceId}
+    </select>
+
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name
+        FROM attendance a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        WHERE a.student_id = #{studentId}
+        ORDER BY a.attendance_date DESC
+    </select>
+
+    <select id="selectByCoachId" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name
+        FROM attendance a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        WHERE a.coach_id = #{coachId}
+        ORDER BY a.attendance_date DESC
+    </select>
+
+    <select id="selectByAppointmentId" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name
+        FROM attendance a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        WHERE a.appointment_id = #{appointmentId}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT a.*,
+               s.real_name AS student_name,
+               c.real_name AS coach_name
+        FROM attendance a
+        LEFT JOIN students st ON a.student_id = st.student_id
+        LEFT JOIN users s ON st.user_id = s.user_id
+        LEFT JOIN coaches co ON a.coach_id = co.coach_id
+        LEFT JOIN users c ON co.user_id = c.user_id
+        ORDER BY a.attendance_date DESC, a.create_time DESC
+    </select>
+
+    <insert id="insert">
+        INSERT INTO attendance (appointment_id, student_id, coach_id, attendance_date, attendance_status, check_in_time, check_out_time, remark)
+        VALUES (#{appointmentId}, #{studentId}, #{coachId}, #{attendanceDate}, #{attendanceStatus}, #{checkInTime}, #{checkOutTime}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE attendance
+        <set>
+            <if test="attendanceStatus != null">attendance_status = #{attendanceStatus},</if>
+            <if test="checkInTime != null">check_in_time = #{checkInTime},</if>
+            <if test="checkOutTime != null">check_out_time = #{checkOutTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE attendance_id = #{attendanceId}
+    </update>
+</mapper>
+
+
+
+
+
+
+
+
+
